@@ -29,38 +29,9 @@ sourceSets {
     }
 }
 
-// ---- KYU: estrategias (plugins) -------------------------------------------------
-// Las estrategias (src/plugins/java/*.java) van SIN package: el EstrategiaDiscoverer carga las
-// clases por nombre simple desde un directorio. Por eso no forman parte del sourceSet
-// main: se compilan aparte, contra las clases de main, hacia los directorios donde se
-// descubren.
-def fixtures = 'src/test/resources/fixtures'
-
-def registrarPlugins = { String nombre, String destino, List<String> archivos ->
-    tasks.register(nombre, JavaCompile) {
-        source = fileTree('src/plugins/java') { include archivos }
-        classpath = sourceSets.main.output
-        destinationDirectory = layout.projectDirectory.dir(destino)
-    }
-}
-
-def todas = ['EstrategiaFIFO.java', 'EstrategiaConConfirmacion.java']
-
-// Directorio que usa la aplicación por defecto (KyuFactory.DEFAULT_DISCOVERY_PATH = "plugins")
-def pluginsApp      = registrarPlugins('compilarEstrategias',      'plugins', todas)
-// Fixtures de los tests de aceptación
-def pluginsSimple   = registrarPlugins('compilarFixtureSimple',    "${fixtures}/estrategia_simple",     ['EstrategiaFIFO.java'])
-def pluginsMultiple = registrarPlugins('compilarFixtureMultiples', "${fixtures}/estrategias_multiples", todas)
-
-tasks.named('build') { dependsOn pluginsApp }
-// processTestResources lee src/test/resources: tienen que estar compilados antes (Gradle 8+ falla si no se declara)
-tasks.named('processTestResources') { dependsOn pluginsSimple, pluginsMultiple }
-// ----------------------------------------------------------------------------------
-
 test {
     useJUnitPlatform()
-
-    dependsOn pluginsSimple, pluginsMultiple
+    workingDir = file("test")
 
     // Better logging for troubleshooting
     testLogging {
@@ -70,7 +41,6 @@ test {
 }
 
 publishing {
-    // Solo se configura si existe MAVEN_REPO_URL (CI). Localmente uri(null) rompe el build.
     if (System.getenv("MAVEN_REPO_URL")) {
         repositories {
             maven {
@@ -86,7 +56,7 @@ publishing {
         mavenJava(MavenPublication) {
             from components.java
             groupId = 'pp2-ungs'
-            artifactId = 'it0'   // cambiar al renombrar el proyecto (ver README)
+            artifactId = 'kyu-it0'
             version = '0.1.0'
         }
     }

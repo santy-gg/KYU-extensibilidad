@@ -41,14 +41,19 @@ class KyuFactoryTest {
 		};
 		for (Path inicio : inicios) {
 			for (Path p = inicio; p != null; p = p.getParent()) {
-				Path candidato = p.resolve("src/test/resources/fixtures");
-				if (Files.isDirectory(candidato)) {
-					fixtures = candidato;
+				Path candidatoTest = p.resolve("fixtures");
+				if (Files.isDirectory(candidatoTest) && Files.exists(candidatoTest.resolve("estrategia_simple/EstrategiaFIFO.class"))) {
+					fixtures = candidatoTest;
+					return;
+				}
+				Path candidatoSrc = p.resolve("src/test/resources/fixtures");
+				if (Files.isDirectory(candidatoSrc) && Files.exists(candidatoSrc.resolve("estrategia_simple/EstrategiaFIFO.class"))) {
+					fixtures = candidatoSrc;
 					return;
 				}
 			}
 		}
-		fail("No se encontró src/test/resources/fixtures (ejecutar gradlew compilarFixtureSimple compilarFixtureMultiples)");
+		fail("No se encontró el directorio de fixtures");
 	}
 
 	String f(String nombre) { return fixtures.resolve(nombre).toString(); }
