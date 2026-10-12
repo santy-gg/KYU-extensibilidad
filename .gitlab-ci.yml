@@ -1,0 +1,49 @@
+image: gradle:latest
+
+variables:
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  CI_DEPLOY_USER: "gitlab-ci-token"
+  CI_DEPLOY_PASSWORD: "$CI_JOB_TOKEN"
+  MAVEN_REPO_URL: "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/maven"
+
+cache:
+  key: "${CI_COMMIT_REF_SLUG}"
+  paths:
+    - .gradle/caches/
+    - .gradle/wrapper/
+
+stages:
+  - build
+  - test
+  - publish
+
+build:
+  stage: build
+  script:
+    - gradle build --exclude-task test
+  artifacts:
+    paths:
+      - build/libs/*.jar
+
+test:
+  stage: test
+  before_script:
+    - mkdir -p test
+    - mkdir -p test/ubicación_vacía/plugins
+    - mkdir -p test/no_es_extensión/plugins
+    - mkdir -p test/extensión_simple/plugins
+    - mkdir -p test/extensiones_múltiples/plugins
+    - cp -r src/test/resources/* test/ || true
+    - echo "Test directory contents after preparation:"
+    - ls -la test/
+
+  script:
+    - echo "Running tests..."
+    - gradle test 
+    
+publish:
+  stage: publish
+  script:
+    - gradle publish
+  only:
+    - main

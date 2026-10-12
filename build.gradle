@@ -1,0 +1,93 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // JUnit 5 dependencies
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.9.3'
+}
+
+// Handle duplicate files during resource processing
+tasks.withType(Copy) {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ['src/main/java']
+        resources.srcDirs = ['src/main/resources']
+    }
+    test {
+        java.srcDirs = ['src/test/java']
+        resources.srcDirs = ['src/test/resources']
+    }
+}
+
+// ---- KYU: estrategias (plugins) -------------------------------------------------
+// Las estrategias (src/plugins/java/*.java) van SIN package: el EstrategiaDiscoverer carga las
+// clases por nombre simple desde un directorio. Por eso no forman parte del sourceSet
+// main: se compilan aparte, contra las clases de main, hacia los directorios donde se
+// descubren.
+def fixtures = 'src/test/resources/fixtures'
+
+def registrarPlugins = { String nombre, String destino, List<String> archivos ->
+    tasks.register(nombre, JavaCompile) {
+        source = fileTree('src/plugins/java') { include archivos }
+        classpath = sourceSets.main.output
+        destinationDirectory = layout.projectDirectory.dir(destino)
+    }
+}
+
+def todas = ['EstrategiaFIFO.java', 'EstrategiaConConfirmacion.java']
+
+// Directorio que usa la aplicación por defecto (KyuFactory.DEFAULT_DISCOVERY_PATH = "plugins")
+def pluginsApp      = registrarPlugins('compilarEstrategias',      'plugins', todas)
+// Fixtures de los tests de aceptación
+def pluginsSimple   = registrarPlugins('compilarFixtureSimple',    "${fixtures}/estrategia_simple",     ['EstrategiaFIFO.java'])
+def pluginsMultiple = registrarPlugins('compilarFixtureMultiples', "${fixtures}/estrategias_multiples", todas)
+
+tasks.named('build') { dependsOn pluginsApp }
+// processTestResources lee src/test/resources: tienen que estar compilados antes (Gradle 8+ falla si no se declara)
+tasks.named('processTestResources') { dependsOn pluginsSimple, pluginsMultiple }
+// ----------------------------------------------------------------------------------
+
+test {
+    useJUnitPlatform()
+
+    dependsOn pluginsSimple, pluginsMultiple
+
+    // Better logging for troubleshooting
+    testLogging {
+        events "passed", "skipped", "failed", "standardOut", "standardError"
+        exceptionFormat "full"
+    }
+}
+
+publishing {
+    // Solo se configura si existe MAVEN_REPO_URL (CI). Localmente uri(null) rompe el build.
+    if (System.getenv("MAVEN_REPO_URL")) {
+        repositories {
+            maven {
+                url = uri(System.getenv("MAVEN_REPO_URL"))
+                credentials {
+                    username = System.getenv("CI_DEPLOY_USER")
+                    password = System.getenv("CI_DEPLOY_PASSWORD")
+                }
+            }
+        }
+    }
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            groupId = 'pp2-ungs'
+            artifactId = 'it0'   // cambiar al renombrar el proyecto (ver README)
+            version = '0.1.0'
+        }
+    }
+}

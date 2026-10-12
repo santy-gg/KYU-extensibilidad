@@ -1,0 +1,9 @@
+<project name="it0" default="copy_class_files" basedir=".">
+    <target name="copy_class_files" depends="" >
+        <copy todir="test" overwrite="false">
+            <fileset dir="src/test/resources">
+                <include name="**/*.class"/>
+            </fileset>
+        </copy>
+    </target>
+</project>
