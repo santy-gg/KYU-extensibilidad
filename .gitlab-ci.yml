@@ -21,9 +21,16 @@ build:
   stage: build
   script:
     - gradle build --exclude-task test
+    - gradle classes --refresh-dependencies
+    - mkdir -p plugins
+    - cp build/classes/java/main/*.class plugins/
   artifacts:
     paths:
-      - build/libs/*.jar
+      name: "plugins-extensibilidad"
+      paths:
+        - plugins/
+  only:
+    - main
 
 test:
   stage: test
