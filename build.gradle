@@ -70,9 +70,9 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             from components.java
-            groupId = 'pp2-ungs'
+            groupId = 'pp2-ungs-kyu'
             artifactId = 'kyu-it0'
-            version = '0.1.0'
+            version = '1.0.0'
         }
     }
 }
