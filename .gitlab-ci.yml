@@ -25,10 +25,9 @@ build:
     - mkdir -p plugins
     - cp build/classes/java/main/*.class plugins/
   artifacts:
+    name: "plugins-extensibilidad"
     paths:
-      name: "plugins-extensibilidad"
-      paths:
-        - plugins/
+      - plugins/
   only:
     - main
 
