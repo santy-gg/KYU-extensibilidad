@@ -15,13 +15,11 @@ public class EstrategiaConfirmacion implements EstrategiaDespacho {
             return null;
         }
 
-        // 1. Verifica si hay al menos un recurso libre antes de preguntar
         boolean hayRecursoLibre = recursos.stream().anyMatch(Recurso::estaDisponible);
         if (!hayRecursoLibre) {
             return null;
         }
 
-        // 2. Interacción con el usuario: ventana emergente de confirmación
         int respuesta = JOptionPane.showConfirmDialog(
                 null,
                 "¿Confirma la presencia y atención para el turno " + turno.getId() + "?",
@@ -30,12 +28,10 @@ public class EstrategiaConfirmacion implements EstrategiaDespacho {
                 JOptionPane.QUESTION_MESSAGE
         );
 
-        // Si el usuario presiona "No" o cierra la ventana, se rechaza el despacho
         if (respuesta != JOptionPane.YES_OPTION) {
             return null;
         }
 
-        // 3. Si confirmó, asigna el primer recurso disponible
         for (Recurso recurso : recursos) {
             if (recurso.estaDisponible()) {
                 return recurso;

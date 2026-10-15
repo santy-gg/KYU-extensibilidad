@@ -25,7 +25,7 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.9.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.9.3'
 
-    implementation 'com.ungs.kyu:kyu-core:1.0.+'
+    implementation 'com.ungs.kyu:kyu-core:1.0.7'
 }
 
 // Handle duplicate files during resource processing
@@ -46,7 +46,6 @@ sourceSets {
 
 test {
     useJUnitPlatform()
-    workingDir = file("test")
 
     // Better logging for troubleshooting
     testLogging {
