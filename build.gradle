@@ -3,14 +3,29 @@ plugins {
     id 'maven-publish'
 }
 
+group = 'com.ungs.kyu'
+version = '1.0.0'
+
 repositories {
     mavenCentral()
+    maven {
+        url = "https://gitlab.com/api/v4/projects/86328087/packages/maven"
+        credentials(HttpHeaderCredentials) {
+            name = 'Job-Token'
+            value = System.getenv("CI_JOB_TOKEN")
+        }
+        authentication {
+            header(HttpHeaderAuthentication)
+        }
+    }
 }
 
 dependencies {
     // JUnit 5 dependencies
     testImplementation 'org.junit.jupiter:junit-jupiter:5.9.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.9.3'
+
+    implementation 'com.ungs.kyu:kyu-core:1.0.+'
 }
 
 // Handle duplicate files during resource processing
