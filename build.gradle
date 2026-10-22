@@ -20,6 +20,10 @@ repositories {
     }
 }
 
+configurations.all {
+    resolutionStrategy.cacheDynamicVersionsFor 0, 'seconds'
+}
+
 dependencies {
     // JUnit 5 dependencies
     testImplementation 'org.junit.jupiter:junit-jupiter:5.9.3'
