@@ -9,22 +9,33 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import model.CoordinadorDespacho;
 import model.EstrategiaDespacho;
 import model.EstrategiaDiscoverer;
+import model.KYU;
 import model.KyuFactory;
 
 class KYUExtensionsTest {
 
+	private CoordinadorDespacho coordinador;
+	
+	@BeforeEach
+    void setUp() {
+
+        coordinador = new CoordinadorDespacho();
+    }
+	
 	@TempDir
 	Path tmp;
 
 	@Test
 	void CA1UbicacionInexistente() {
 		assertThrows(FileNotFoundException.class,
-				() -> new KyuFactory().create(tmp.resolve("ubicacion-inexistente").toString()));
+				() -> new KyuFactory().createKyu(tmp.resolve("ubicacion-inexistente").toString(), coordinador));
 	}
 
 	@Test
@@ -32,7 +43,7 @@ class KYUExtensionsTest {
 		Path archivo = Files.createFile(tmp.resolve("archivo.txt"));
 
 		assertThrows(IllegalArgumentException.class,
-				() -> new KyuFactory().create(archivo.toString()));
+				() -> new KyuFactory().createKyu(archivo.toString(), coordinador));
 	}
 
 	@Test
