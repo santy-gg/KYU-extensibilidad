@@ -26,7 +26,7 @@ class KYUExtensionsTest {
 	@BeforeEach
     void setUp() {
 
-        coordinador = new CoordinadorDespacho();
+        coordinador = new CoordinadorDespacho(new EstrategiaDirecta());
     }
 	
 	@TempDir
