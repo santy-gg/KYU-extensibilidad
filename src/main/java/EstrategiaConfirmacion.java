@@ -1,5 +1,4 @@
 import model.Recurso;
-import model.Turno;
 import model.TurnoRechazadoException;
 import model.EstrategiaDespacho;
 
@@ -11,8 +10,8 @@ public class EstrategiaConfirmacion implements EstrategiaDespacho {
     public static final String NOMBRE = "CONFIRMACION";
 
     @Override
-    public Recurso despacharTurno(List<Recurso> recursos, Turno turno) throws TurnoRechazadoException {
-        if (recursos == null || turno == null) {
+    public Recurso despacharTurno(List<Recurso> recursos, String idTurno) throws TurnoRechazadoException {
+        if (recursos == null || idTurno == null) {
             return null;
         }
 
@@ -23,14 +22,14 @@ public class EstrategiaConfirmacion implements EstrategiaDespacho {
 
         int respuesta = JOptionPane.showConfirmDialog(
                 null,
-                "Turno " + turno.getId() + ": ¿Confirmar presencia?",
+                "Turno " + idTurno + ": ¿Confirmar presencia?",
                 "Confirmación de Turno",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE
         );
 
         if (respuesta != JOptionPane.YES_OPTION) {
-        	throw new TurnoRechazadoException("El turno " + turno.getId() + " no confirmó asistencia.");
+        	throw new TurnoRechazadoException("El turno " + idTurno + " no confirmó asistencia.");
         }
 
         for (Recurso recurso : recursos) {

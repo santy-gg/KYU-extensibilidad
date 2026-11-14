@@ -1,6 +1,5 @@
 
 import model.Recurso;
-import model.Turno;
 import model.EstrategiaDespacho;
 import java.util.List;
 
@@ -12,8 +11,8 @@ public class EstrategiaDirecta implements EstrategiaDespacho {
     public static final String NOMBRE = "DIRECTA";
 
     @Override
-    public Recurso despacharTurno(List<Recurso> recursos, Turno turno) {
-        if (recursos == null || turno == null) {
+    public Recurso despacharTurno(List<Recurso> recursos, String idTurno) {
+        if (recursos == null || idTurno == null) {
             return null;
         }
         for (Recurso recurso : recursos) {
